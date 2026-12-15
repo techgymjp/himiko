@@ -537,8 +537,11 @@ html:not(.kanji) .mode-btn { white-space: nowrap; overflow: hidden; text-overflo
 html:not(.kanji) .level b, html:not(.kanji) .level small { white-space: nowrap; }
 html:not(.kanji) .level { padding-left: 2px; padding-right: 2px; min-width: 0; }
 
+html:not(.kanji) .level b { font-size: 18px; }
 @media (max-width: 600px) {
-  html:not(.kanji) .level b { font-size: 17px; }
+  html:not(.kanji) .level b { font-size: 15.5px; letter-spacing: 0; }
   html:not(.kanji) .level small { font-size: 11px; }
 }
-html:not(.kanji) .level b { font-size: 18px; }
+@media (max-height: 700px) {
+  html:not(.kanji) #title .level b { font-size: 15px; letter-spacing: 0; }
+}
