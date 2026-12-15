@@ -533,4 +533,12 @@ html:not(.kanji) .level small { white-space: nowrap; font-size: 12px; }
 html[dir="rtl"] .store-link, html[dir="rtl"] .share-row { direction: rtl; }
 /* 長い言葉の言語でもボタンからはみ出さないように */
 html:not(.kanji) .mode-btn { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-html:not(.kanji) .level b { overflow-wrap: anywhere; }
+/* 難易度ボタン：長い言葉でも途中で折り返さない */
+html:not(.kanji) .level b, html:not(.kanji) .level small { white-space: nowrap; }
+html:not(.kanji) .level { padding-left: 2px; padding-right: 2px; min-width: 0; }
+
+@media (max-width: 600px) {
+  html:not(.kanji) .level b { font-size: 17px; }
+  html:not(.kanji) .level small { font-size: 11px; }
+}
+html:not(.kanji) .level b { font-size: 18px; }
