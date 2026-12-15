@@ -1,6 +1,6 @@
 import { PROVINCES, buildNeighbors } from './map.js';
 import { sound } from './audio.js';
-import { t, getLang, applyI18n, setLang, onLangChange, setGlobals } from './i18n.js';
+import { t, getLang, applyI18n, setLang, onLangChange, setGlobals, LANGS, isKanjiLang } from './i18n.js';
 
 // ---------- 定数 ----------
 const TREASURES = ['magatama', 'kinin', 'kagami', 'nishiki', 'katana', 'shinju', 'dotaku', 'kudatama'].map((id) => ({ id }));
@@ -8,8 +8,13 @@ const KANJI = ['', '一', '二', '三', '四', '五', '六'];
 // 表示用の名前（日本語・英語）
 const trName = (tr) => t(`t.${tr.id}`);
 const lvName = (m) => t(`level.${m}`);
-const pName = (p) => (getLang() === 'ja' ? p.name : p.en);
+// 国名：日本語は漢字、中国語（繁体字）は繁体字、韓国語はハングル、ほかはローマ字
+const pName = (p) => ({ ja: p.name, 'zh-TW': p.zh, ko: p.ko })[getLang()] || p.en;
+const pRegion = (p) => ({ ja: p.region, 'zh-TW': p.regionZh })[getLang()] || p.regionEn;
+// 数字：日本語だけ漢数字
 const numText = (n) => (getLang() === 'ja' ? KANJI[n] : n ? String(n) : '');
+// 国名の見た目の幅（漢字・ハングルは 1 文字 1、タイ文字 0.7、ラテン文字・キリル文字は 0.62）
+const nameWidth = (s) => [...s].reduce((w, c) => w + (/[\u0E00-\u0E7F]/.test(c) ? 0.7 : c.charCodeAt(0) > 0x2E80 ? 1 : 0.62), 0);
 const S = 30; // 六角形の半径
 const W = Math.sqrt(3) * S;
 const NEIGHBORS = buildNeighbors(PROVINCES);
@@ -133,7 +138,7 @@ function buildBoard() {
 
 // 盤面の文字を今の言語で書き直す
 function applyBoardText() {
-  const ja = getLang() === 'ja';
+  const ja = isKanjiLang(getLang());
   layers.sea.textContent = t('board.sea');
   layers.north.textContent = t('board.north');
   layers.cart.textContent = t('board.cart');
@@ -143,9 +148,9 @@ function applyBoardText() {
     const p = PROVINCES[i];
     const name = pName(p);
     te.name.textContent = name;
-    // 英語の長い国名はマスに収まるよう文字を小さくする
-    te.name.style.setProperty('--fs', ja ? '' : `${Math.min(11.5, 42 / (name.length * 0.62)).toFixed(2)}px`);
-    te.title.textContent = t('tile.title', { p: name, k: p.kana, r: ja ? p.region : p.regionEn });
+    // 漢字以外の国名はマスに収まるよう文字の大きさを国ごとに決める
+    te.name.style.setProperty('--fs', ja ? '' : `${Math.min(11.5, 42 / nameWidth(name)).toFixed(2)}px`);
+    te.title.textContent = t('tile.title', { p: name, k: p.kana, r: pRegion(p) });
     const c = st.cells[i];
     if (c && c.open) {
       te.num.textContent = numText(c.n);
@@ -837,10 +842,11 @@ applyI18n();
 buildBoard();
 newBoard();
 renderTitle();
-// 言語の切り替え（タイトル画面）
-document.querySelectorAll('[data-lang]').forEach((b) =>
-  b.addEventListener('click', () => { sound.play('button'); setLang(b.dataset.lang); })
-);
+// 言語の切り替え（タイトル画面の選択肢）
+const langSel = $('lang-select');
+LANGS.forEach(([code, name]) => langSel.add(new Option(name, code)));
+langSel.value = getLang();
+langSel.addEventListener('change', () => { sound.play('button'); setLang(langSel.value); });
 onLangChange(() => {
   renderTitle();
   applyBoardText();

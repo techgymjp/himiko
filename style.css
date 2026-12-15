@@ -308,7 +308,7 @@ h1 {
 .secondary { background: transparent; color: var(--ink); border: 2px solid var(--ink); }
 .res-btns { display: flex; flex-wrap: wrap; justify-content: center; }
 
-.rules { text-align: left; line-height: 1.75; padding-left: 1.4em; font-size: 14.5px; }
+.rules { text-align: start; line-height: 1.75; padding-inline-start: 1.4em; padding-inline-end: 0; font-size: 14.5px; }
 .rules li { margin-bottom: 4px; }
 .mk { display: inline-block; background: var(--shu); color: #fff3d6; padding: 0 4px; border-radius: 3px; font-weight: 800; }
 
@@ -411,35 +411,38 @@ html.native .overlay { padding-bottom: 70px; }
 
 /* 言語の切り替え */
 .lang { position: absolute; top: 10px; right: 10px; display: flex; gap: 4px; }
-.lang button {
+.lang label { display: inline-flex; align-items: center; gap: 4px; }
+.lang .globe { font-size: 15px; }
+.lang select {
   border: 1px solid #6b5640;
-  background: transparent;
-  color: #6b5640;
+  background: #fff8e6;
+  color: var(--ink);
   border-radius: 999px;
-  padding: 4px 10px;
-  font-size: 13px;
+  padding: 5px 10px;
+  font-family: inherit;
+  font-size: 14px;
+  max-width: 190px;
 }
-.lang button.on { background: var(--ink); color: var(--paper); border-color: var(--ink); }
-html[lang="en"] .scroll h2 { letter-spacing: .02em; }
-html[lang="en"] .level b { font-size: 20px; }
-html[lang="en"] .t-main { letter-spacing: .04em; }
-html[lang="en"] .mode-btn { font-size: 15px; }
-html[lang="en"] .stat .val { font-size: 18px; }
+html:not(.kanji) .scroll h2 { letter-spacing: .02em; }
+html:not(.kanji) .level b { font-size: 20px; }
+html:not(.kanji) .t-main { letter-spacing: .04em; }
+html:not(.kanji) .mode-btn { font-size: 15px; }
+html:not(.kanji) .stat .val { font-size: 18px; }
 @media (max-width: 600px) {
-  html[lang="en"] .t-main { font-size: 24px; }
-  html[lang="en"] .t-sub { letter-spacing: .05em; }
-  html[lang="en"] .mode-btn { font-size: 18px; }
-  html[lang="en"] .level b { font-size: 22px; }
-  html[lang="en"] .stat .val { font-size: 22px; }
+  html:not(.kanji) .t-main { font-size: 24px; }
+  html:not(.kanji) .t-sub { letter-spacing: .05em; }
+  html:not(.kanji) .mode-btn { font-size: 18px; }
+  html:not(.kanji) .level b { font-size: 22px; }
+  html:not(.kanji) .stat .val { font-size: 22px; }
 }
 /* 英語の国名はマスごとに文字の大きさを変える（--fs は game.js が決める） */
-html[lang="en"] .tile .name { font-size: var(--fs, 11px); }
-html[lang="en"] .tile.open .name { font-size: calc(var(--fs, 11px) * .8); }
-html[lang="en"] .tile.open.n0 .name { font-size: var(--fs, 11px); }
-html[lang="en"] .t-main { margin-right: .3em; }
-@media (max-width: 600px) { html[lang="en"] .t-main { margin-right: 0; } }
-html[lang="en"] .sea-label { letter-spacing: .25em; }
-html[lang="en"] .level small { white-space: nowrap; font-size: 12px; }
+html:not(.kanji) .tile .name { font-size: var(--fs, 11px); }
+html:not(.kanji) .tile.open .name { font-size: calc(var(--fs, 11px) * .8); }
+html:not(.kanji) .tile.open.n0 .name { font-size: var(--fs, 11px); }
+html:not(.kanji) .t-main { margin-right: .3em; }
+@media (max-width: 600px) { html:not(.kanji) .t-main { margin-right: 0; } }
+html:not(.kanji) .sea-label { letter-spacing: .25em; }
+html:not(.kanji) .level small { white-space: nowrap; font-size: 12px; }
 .lang { position: static; justify-content: flex-end; margin: -12px -8px 6px 0; }
 
 /* 結果画面のシェア */
@@ -494,9 +497,9 @@ html[lang="en"] .level small { white-space: nowrap; font-size: 12px; }
   .tile .num { font-size: 25px; }
   .tile.open .name { font-size: 12px; }
   .tile.open.n0 .name { font-size: 16px; }
-  html[lang="en"] .tile .name { font-size: calc(var(--fs, 11px) * 1.15); }
-  html[lang="en"] .tile.open .name { font-size: calc(var(--fs, 11px) * .92); }
-  html[lang="en"] .tile.open.n0 .name { font-size: calc(var(--fs, 11px) * 1.15); }
+  html:not(.kanji) .tile .name { font-size: calc(var(--fs, 11px) * 1.15); }
+  html:not(.kanji) .tile.open .name { font-size: calc(var(--fs, 11px) * .92); }
+  html:not(.kanji) .tile.open.n0 .name { font-size: calc(var(--fs, 11px) * 1.15); }
 }
 @media (max-width: 600px) and (max-aspect-ratio: 1/1) {
   #board-wrap.zoom #board { min-height: 740px; }
@@ -524,3 +527,10 @@ html[lang="en"] .level small { white-space: nowrap; font-size: 12px; }
 .store-link b { font-size: 16px; }
 @media (max-width: 600px) { .store-link b { font-size: 17px; } .store-link small { font-size: 12px; } }
 /* web-only:end */
+
+/* 右から左に書く言語（アラビア語）：画面は左右反転、地図だけは日本の形のまま */
+#board, #board-wrap { direction: ltr; }
+html[dir="rtl"] .store-link, html[dir="rtl"] .share-row { direction: rtl; }
+/* 長い言葉の言語でもボタンからはみ出さないように */
+html:not(.kanji) .mode-btn { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html:not(.kanji) .level b { overflow-wrap: anywhere; }
