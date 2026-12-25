@@ -5,6 +5,7 @@ const fs = require('fs');
 const path = require('path');
 const [RAW, OUT, TITLES] = process.argv.slice(2);
 const CAPS = JSON.parse(fs.readFileSync(path.join(__dirname, 'caps.json'), 'utf8'));
+const FG_ONLY = process.env.FG_ONLY === '1'; // フィーチャーグラフィックだけ作り直す
 const titles = TITLES ? JSON.parse(fs.readFileSync(TITLES, 'utf8')) : {};
 const LOCALE = { ja: 'ja-JP', en: 'en-US', es: 'es-419', pt: 'pt-BR', de: 'de-DE', fr: 'fr-FR', it: 'it-IT', ko: 'ko-KR', 'zh-TW': 'zh-TW', id: 'id', ru: 'ru-RU', vi: 'vi', tr: 'tr-TR', th: 'th', ar: 'ar' };
 const FONT = {
@@ -48,23 +49,30 @@ function shot(lang, k) {
 
 function feature(lang) {
   const map = img(path.join(RAW, `${lang}-2m.png`));
-  const icon = img('/home/user/himiko/assets/icon-foreground.png');
+  // アイコンは 2026-12-23 に刷新したストア用の絵（CLAUDE.md の「アイコン」節）
+  const icon = img(path.join(__dirname, '../../docs/store/play/icon-512.png'));
   const L = JSON.parse(fs.readFileSync(`/home/user/himiko/www/js/lang/${lang}.js`, 'utf8').replace(/^\/\/.*\n/gm, '').replace('export default ', '').replace(/;\s*$/, '').replace(/,\s*}$/, '}'));
-  const title = titles[LOCALE[lang]] || L['doc.title'];
-  const sub = L['title.catch'];
+  // Google Play に登録したアプリ名。「：」「:」の前を大きいタイトル、後ろを副題にする
+  const full = titles[LOCALE[lang]] || L['doc.title'];
+  const m = full.match(/^(.+?)\s*[：:]\s*(.+)$/);
+  // 漢字・かなの見出しは、言葉の切れ目（<wbr>）でだけ改行する
+  const WBR = { '邪馬台国': '邪馬台国<wbr>', '邪馬台國': '邪馬台國<wbr>', '卑弥呼と': '卑弥呼と<wbr>', '旧国名の': '旧国名の<wbr>', '日本古地圖': '日本<wbr>古地圖<wbr>' };
+  const wbr = (t) => Object.entries(WBR).reduce((a, [k, v]) => a.split(k).join(v), t);
+  const title = wbr(m ? m[1] : full);
+  const sub = wbr(m ? m[2] : L['title.catch']);
   const rtl = lang === 'ar';
   return `<html dir="${rtl ? 'rtl' : 'ltr'}" lang="${lang}"><head>${head(lang)}${FIT}<style>
   body{width:1024px;height:500px;overflow:hidden;position:relative}
   .map{position:absolute;${rtl ? 'left:-30px' : 'right:-30px'};top:-10px;width:700px;height:520px;background:url(${map}) ${rtl ? '30%' : '72%'} 30%/1040px auto no-repeat}
   .fade{position:absolute;inset:0;background:linear-gradient(${rtl ? '270deg' : '90deg'},#2a1d14 0 52%,#2a1d14c0 60%,#2a1d1400 74%)}
   .left{position:absolute;${rtl ? 'right:40px' : 'left:40px'};top:0;bottom:0;width:560px;display:flex;align-items:center;gap:10px}
-  .left img{width:180px;height:180px;flex:none;margin-${rtl ? 'right' : 'left'}:-28px}
+  .left img{width:150px;height:150px;flex:none;border-radius:34px;box-shadow:0 6px 18px #000a;margin-${rtl ? 'left' : 'right'}:14px}
   .txt{flex:1;min-width:0}
-  h1{margin:0;line-height:1.12;font-weight:800;color:#e9bb4a;text-shadow:0 3px 0 #0009}
-  p{margin:16px 0 0;font-size:26px;line-height:1.3;font-weight:700;color:#f0a58f}
+  h1{margin:0;line-height:1.12;font-weight:800;color:#e9bb4a;text-shadow:0 3px 0 #0009;word-break:keep-all;overflow-wrap:normal}
+  p{word-break:keep-all;margin:14px 0 0;font-size:30px;line-height:1.3;font-weight:700;color:#f3e6c8}
   </style></head><body><div class="map"></div><div class="fade"></div>
   <div class="left"><img src="${icon}"><div class="txt"><h1 id="h">${title}</h1><p id="s">${sub}</p></div></div>
-  <script>document.fonts.ready.then(()=>{fit(document.getElementById('h'),64,26,2);fit(document.getElementById('s'),28,16,2)})</script></body></html>`;
+  <script>document.fonts.ready.then(()=>{fit(document.getElementById('h'),66,28,2);fit(document.getElementById('s'),34,18,2)})</script></body></html>`;
 }
 
 (async () => {
@@ -73,7 +81,7 @@ function feature(lang) {
   for (const lang of Object.keys(LOCALE)) {
     const dir = path.join(OUT, LOCALE[lang]);
     fs.mkdirSync(path.join(dir, 'screenshots'), { recursive: true });
-    for (let k = 0; k < 5; k++) {
+    for (let k = 0; k < (FG_ONLY ? 0 : 5); k++) {
       await p.setViewportSize({ width: 1080, height: 1920 });
       await p.setContent(shot(lang, k), { waitUntil: 'networkidle' });
       await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(250);
