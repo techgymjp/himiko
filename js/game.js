@@ -29,7 +29,7 @@ if (NATIVE) document.documentElement.classList.add('native');
 const Ads = window.Ads || { available: false, canReward: false, showing: false, initDone: Promise.resolve(), showInterstitial: async () => {}, showRewarded: async () => 'unavailable', setBanner: () => {}, showPrivacyOptions: async () => {} };
 // 広告（js/ads.js）から音を止めたり戻したりできるようにする
 window.Sound = { suspend: () => sound.suspend(), resume: () => sound.resume() };
-const SHARE_URL = 'https://techgym.jp/column/claude-code-game-himiko/'; // 紹介記事
+const SHARE_URL = 'https://techgymjp.github.io/himiko/'; // Web 版（GitHub Pages）
 const board = $('board');
 const wrap = $('board-wrap');
 
